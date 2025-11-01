@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tap Tap Gombal Slow Fade ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    overflow: hidden;
+    color: white;
+  }
+
+  .tap {
+    width: 180px;
+    height: 180px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(255,255,255,0.3);
+    transition: transform .4s ease, box-shadow .4s ease;
+  }
+
+  .tap:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 50px rgba(255,255,255,0.6);
+  }
+
+  .text {
+    margin-top: 40px;
+    font-size: 22px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 2s ease, transform 2s ease;
+  }
+
+  .show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="heartCanvas"></canvas>
+<div class="tap" id="tap">💘 TAP 💘</div>
+<div class="text" id="text">Tap dulu dong sayang...</div>
+
+<script>
+const teksGombal = [
+  "Kamu kayak kopi, bikin aku melek tiap hari ☕",
+  "Kalau kamu senyum, cuaca langsung cerah 🌞",
+  "Aku bukan fotografer, tapi aku bisa bayangin kita bareng 📸",
+  "Kamu itu kayak WiFi, aku nggak bisa jauh-jauh dari sinyalmu 📶",
+  "Kalau kamu bintang, aku rela jadi langitnya 🌌",
+  "Kamu itu lagu favoritku, nggak pernah bosen kudengar 🎶",
+  "Aku nggak jago fisika, tapi kamu punya gaya tarik kuat banget 💫",
+  "Kamu itu rumah, tempat aku selalu pengin pulang 🏡",
+  "Kalau cinta buta, berarti aku udah nggak lihat yang lain 😍",
+  "Kamu itu doa yang diam-diam aku sebut tiap malam 💖"
+];
+
+const tap = document.getElementById("tap");
+const text = document.getElementById("text");
+
+// animasi hati
+const canvas = document.getElementById("heartCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+class Heart {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.size = 10 + Math.random() * 15;
+    this.vx = (Math.random() - 0.5) * 1.5;
+    this.vy = -1.5 - Math.random() * 1.5;
+    this.life = 0;
+    this.ttl = 5000 + Math.random() * 2000; // lama tampil
+    this.color = `hsl(${330 + Math.random()*20},80%,60%)`;
+  }
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.scale(this.size / 10, this.size / 10);
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.bezierCurveTo(12, -18, 30, -5, 0, 20);
+    ctx.bezierCurveTo(-30, -5, -12, -18, 0, -10);
+    ctx.fillStyle = this.color;
+    ctx.globalAlpha = Math.max(0, 1 - this.life / this.ttl);
+    ctx.fill();
+    ctx.restore();
+  }
+  update(dt) {
+    this.life += dt;
+    this.x += this.vx * dt * 0.05;
+    this.y += this.vy * dt * 0.05;
+    this.vy += 0.0003 * dt;
+  }
+}
+let hearts = [];
+function burstHearts(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    hearts.push(new Heart(x, y));
+  }
+}
+let lastTime = performance.now();
+function animate(ts) {
+  const dt = ts - lastTime;
+  lastTime = ts;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    hearts[i].update(dt);
+    hearts[i].draw();
+    if (hearts[i].life > hearts[i].ttl) hearts.splice(i, 1);
+  }
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+// fungsi gombal + durasi lama
+tap.addEventListener("click", () => {
+  const random = teksGombal[Math.floor(Math.random() * teksGombal.length)];
+  
+  // muncul pelan
+  text.textContent = random;
+  text.classList.add("show");
+  burstHearts(innerWidth / 2, innerHeight / 2, 40);
+
+  // tunggu 5 detik baru fade out pelan
+  setTimeout(() => {
+    text.style.transition = "opacity 3s ease"; // menghilang pelan
+    text.style.opacity = 0;
+  }, 5000); // tampil 5 detik
+
+  // reset agar bisa muncul lagi dengan halus
+  setTimeout(() => {
+    text.classList.remove("show");
+    text.style.opacity = 1;
+  }, 8000); // 5 detik tampil + 3 detik hilang
+});
+</script>
+</body>
+</html>
